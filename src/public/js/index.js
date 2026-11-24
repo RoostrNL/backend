@@ -50,7 +50,7 @@ function showEnrollCodeDialog(enroll_code) {
   const codeText = getElementById('enroll_code_code', HTMLElement);
   const remainingText = getElementById('enroll_code_remaining', HTMLElement);
 
-  qrDiv.innerHTML = "";
+  qrDiv.innerHTML = '';
   new window.QRCode('enroll_code_qr', {
     text: `${window.location},${enroll_code.code}`,
     colorDark: '#1e1e2e',
@@ -72,6 +72,7 @@ const refreshDeviceTokenTableButton = createCallbackButton(
   updateDeviceTokenTable,
 );
 const deviceTokenTable = createTable({
+  min_width: '+10em',
   header: [
     { value: 'Id', width: 4 },
     { value: 'Token' },
@@ -129,10 +130,11 @@ const refreshEnrollCodeTableButton = createCallbackButton(
   updateEnrollCodeTable,
 );
 const enrollCodeTable = createTable({
+  min_width: '+6em',
   header: [
     { value: 'Id', width: 4 },
     { value: 'Code' },
-    { value: 'Remaining Uses' },
+    { value: 'Remaining Uses', width: 10 },
     { value: 'Issued At', width: 12.5 },
     { value: 'Valid Until', width: 12.5 },
     { value: refreshEnrollCodeTableButton, width: 10 },

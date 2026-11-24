@@ -68,6 +68,7 @@ function createCallbackButton(inner, className, callback) {
 
  * 
  * @typedef TableObject
+ * @prop {string} [min_width] Min width of the whole table. prefixing with + will sum it with the width of all the columns (uses css `calc`)
  * @prop {TableHeader[]} header Headers of the table
  * @prop {TableData[]} [data] Data rows for the table
  */
@@ -106,13 +107,18 @@ function createTable(table, container) {
   const tRow = document.createElement('tr');
   thead.appendChild(tRow);
 
+  let totalWidthEm = 0;
+  /** @type {string[]} */
+  let totalWidthOther = [];
   for (let header of table.header) {
     const col = document.createElement('col');
     colgroup.appendChild(col);
-    if (header.width && typeof header.width == 'number') {
+    if (header.width != undefined && typeof header.width == 'number') {
       col.style = `width: ${header.width}em;`;
-    } else if (header.width) {
-      col.style = `wdith: ${header.width};`;
+      totalWidthEm += header.width;
+    } else if (header.width != undefined) {
+      col.style = `width: ${header.width};`;
+      totalWidthOther.push(header.width);
     }
     if (header.colStyle) {
       col.style += header.colStyle;
@@ -124,6 +130,18 @@ function createTable(table, container) {
       tHeader.replaceChildren(header.value);
     } else {
       tHeader.innerText = header.value;
+    }
+  }
+  if (table.min_width) {
+    if (table.min_width[0] == '+') {
+      const min_width = table.min_width.substring(1);
+      let colWidthParts = totalWidthOther;
+      if (totalWidthEm > 0) {
+        colWidthParts.push(`${totalWidthEm}em`);
+      }
+      tableDiv.style.minWidth = `calc(${colWidthParts.join(" + ")} + ${min_width})`;
+    } else {
+      tableDiv.style.minWidth = table.min_width;
     }
   }
 

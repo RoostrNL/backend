@@ -56,6 +56,7 @@ code {
   box-sizing: border-box;
   display: flex;
   justify-content: center;
+  aspect-ratio: 1;
 }
 .qr_code img,
 .qr_code canvas {
@@ -68,6 +69,7 @@ code {
   margin: 7.5%;
 }
 
+/* TODO: fix it ofz */
 /* #region Navigation bar styling */
 
 .navbar {
@@ -108,6 +110,7 @@ h1.squish-bottom {
   margin-bottom: 0;
 }
 .desc {
+  text-align: center;
   margin-top: 0;
   color: var(--ctp-mocha-subtext0);
 }
@@ -127,7 +130,7 @@ h1.squish-bottom {
     display: none;
   }
 }
-@media screen and (min-width: 1000px) {
+@media screen and (min-width: 1300px) {
   .wide-flex-row {
     display: flex;
     flex-direction: row !important; /* TODO: Make this not !important and still work */
@@ -145,7 +148,7 @@ h1.squish-bottom {
 /* #region card */
 .card {
   width: 95%;
-  padding: 15px 0;
+  padding: 15px;
   margin: 10px 0;
   border-radius: 15px;
   background-color: var(--ctp-mocha-crust);
@@ -158,7 +161,7 @@ h1.squish-bottom {
 /* #endregion */
 /* #region table */
 .table-wrapper {
-  width: 95%;
+  width: 100%;
   margin: 10px 0;
   overflow-x: auto;
   border-radius: 15px;
@@ -216,7 +219,7 @@ dialog {
   border: none;
   color: inherit;
 }
-.popup:open {
+.popup[open] {
   display: flex;
   position: fixed;
   z-index: 1;
