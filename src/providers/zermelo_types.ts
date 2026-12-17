@@ -75,7 +75,7 @@ export type BaseAppointment = {
   teacherChanged: boolean; // Docent gewijzigd
   teachers: string[]; // Docenten
   timeChanged: boolean; // Tijd gewijzigd
-}
+};
 
 export type AppointmentAction = {
   allowed: boolean; // Toegestaan
@@ -133,4 +133,10 @@ export type ZermeloResponseStudents = {
   // lastName: string; // Achternaam
   // prefix: string; // Tussenvoegsel
   userCode: string; // Leerlingcode
+};
+
+export type SchoolYear = {
+  id: number;
+  schoolYear: number;
+  school: { name: string; id: number };
 };

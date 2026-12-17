@@ -5,6 +5,7 @@ import type {
   ZermeloResponseLiveSchedule,
   ZermeloResponseStudents,
   Appointment,
+  SchoolYear,
 } from './zermelo_types.ts';
 
 /**
@@ -40,6 +41,7 @@ export class ZermeloProvider implements Provider {
   protected baseURL: string;
   protected initialised: boolean = false;
   protected schoolYearId: number | undefined;
+  private availableSchoolYears: SchoolYear[] = [];
 
   protected studentsLastUpdated: number = 0;
   protected students: User[] = [];
@@ -134,24 +136,57 @@ export class ZermeloProvider implements Provider {
     // Get the schoolYear for the schoolInSchoolYears query param
     // The current school year as in 2026/2027->2026. This switch occurs during summer vacation, we use 1 August.
     //  212 days between 1 Jan and 1 Aug
-    const augustOffset = 212 * 24 * 60 * 60 * 1000;
-    const currentSchoolYear = new Date(Date.now() - augustOffset).getFullYear();
+    const schoolYear = this.getSchoolYear(new Date());
+    if (Error.isError(schoolYear)) {
+      throw schoolYear;
+    }
 
-    let schoolYears: Record<string, any>[] = data.schoolInSchoolYears;
-    if (config.school_id) {
+    log(
+      `Using school year '${schoolYear.schoolYear}' (id:${schoolYear.id}) for school '${schoolYear.school.name}' (id:${schoolYear.school.id})`,
+    );
+    this.schoolYearId = schoolYear.id;
+
+    this.initialised = true;
+  }
+  protected getSchoolYear(
+    date: Date,
+    opts?: { all?: false },
+  ): SchoolYear | Error;
+  protected getSchoolYear(
+    date: Date,
+    opts: { all: true },
+  ): SchoolYear[] | Error;
+  protected getSchoolYear(
+    date: Date,
+    opts?: { all?: boolean; ignore_filters?: boolean },
+  ): SchoolYear | SchoolYear[] | Error {
+    opts = opts ?? {};
+    opts = {
+      all: opts.all ?? false,
+      ignore_filters: opts.ignore_filters ?? false,
+    };
+    // The current school year as in 2026/2027->2026. This switch occurs during summer vacation, we use 1 August.
+    //  212 days between 1 Jan and 1 Aug
+    const augustOffset = 212 * 24 * 60 * 60 * 1000;
+    const currentSchoolYear = new Date(
+      (date ? date.getTime() : Date.now()) - augustOffset,
+    ).getFullYear();
+
+    let schoolYears = this.availableSchoolYears;
+    if (!opts.ignore_filters && config.school_id) {
       schoolYears = schoolYears.filter(
         (it) => it.school.id == config.school_id,
       );
       if (schoolYears.length == 0) {
-        throw Error(
+        return Error(
           `No access to a school with id '${config.school_id}' or it does not exist`,
         );
       }
     }
-    if (config.school_year_id) {
+    if (!opts.ignore_filters && config.school_year_id) {
       schoolYears = schoolYears.filter((it) => it.id == config.school_year_id);
       if (schoolYears.length == 0) {
-        throw Error(
+        return Error(
           `No access to a school year with id '${config.school_year_id}' or it does not exist`,
         );
       }
@@ -165,20 +200,18 @@ export class ZermeloProvider implements Provider {
       );
     }
     if (schoolYears.length > 1) {
-      throw Error(
+      return Error(
         `Access to multiple (${schoolYears.length}) school years with this years date. Add SCHOOl_ID or SCHOOL_YEAR_ID to resolve this ambiguity`,
       );
     }
     if (schoolYears.length == 0) {
-      throw Error('No school year available to use.');
+      return Error('No school year available to use.');
     }
-    const schoolYear = schoolYears[0]!;
-    log(
-      `Using school year '${schoolYear.schoolYear}' (id:${schoolYear.id}) for school '${schoolYear.school.name}' (id:${schoolYear.school.id})`,
-    );
-    this.schoolYearId = schoolYear.id;
-
-    this.initialised = true;
+    if (opts.all) {
+      return schoolYears;
+    } else {
+      return schoolYears[0] as SchoolYear;
+    }
   }
 
   protected async getApi(endpoint: string) {
@@ -200,10 +233,18 @@ export class ZermeloProvider implements Provider {
     if (!this.initialised) {
       throw Error('ZermeloProvider not initialised');
     }
-    date = date == undefined ? new Date() : date;
+    let schoolYearId = this.schoolYearId;
+    if (date != undefined) {
+      const schoolYear = this.getSchoolYear(date);
+      if (Error.isError(schoolYear)) {
+        return;
+      }
+      schoolYearId = schoolYear.id;
+    }
+    date = date ?? new Date();
 
     const res = await this.getApi(
-      `liveschedule?fields=appointments,replacements,status,user,week&week=${getISOWeek(date)}&student=${user_id}&schoolInSchoolYear=${this.schoolYearId}`,
+      `liveschedule?fields=appointments,replacements,status,user,week&week=${getISOWeek(date)}&student=${user_id}&schoolInSchoolYear=${schoolYearId}`,
     );
     if (res.status == 404) {
       return;
