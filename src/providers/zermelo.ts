@@ -27,7 +27,7 @@ function getISOWeek(date?: Date): string {
     ((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7,
   );
   // Return array of year and week number
-  return d.getUTCFullYear().toString() + weekNo.toString().padStart(2, "0");
+  return d.getUTCFullYear().toString() + weekNo.toString().padStart(2, '0');
 }
 function log(...data: any[]) {
   console.log('[ZermeloProvider]', ...data);
@@ -132,7 +132,11 @@ export class ZermeloProvider implements Provider {
     log('All required permissions granted');
 
     // Get the schoolYear for the schoolInSchoolYears query param
-    const currentYear = new Date().getFullYear();
+    // The current school year as in 2026/2027->2026. This switch occurs during summer vacation, we use 1 August.
+    //  212 days between 1 Jan and 1 Aug
+    const augustOffset = 212 * 24 * 60 * 60 * 1000;
+    const currentSchoolYear = new Date(Date.now() - augustOffset).getFullYear();
+
     let schoolYears: Record<string, any>[] = data.schoolInSchoolYears;
     if (config.school_id) {
       schoolYears = schoolYears.filter(
@@ -153,9 +157,11 @@ export class ZermeloProvider implements Provider {
       }
     }
     if (schoolYears.length > 1) {
-      schoolYears = schoolYears.filter((it) => it.schoolYear == currentYear);
+      schoolYears = schoolYears.filter(
+        (it) => it.schoolYear == currentSchoolYear,
+      );
       log(
-        `School year ambiguous, filtering by current year to resolve ambiguity`,
+        `School year ambiguous, filtering by current school year (${currentSchoolYear}, 1 Aug Y1 - 31 Jul Y2) to resolve ambiguity`,
       );
     }
     if (schoolYears.length > 1) {
