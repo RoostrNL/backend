@@ -58,9 +58,11 @@ function parseAsMultipleAppointments(appointment: Appointment): Lesson[] {
 
 function hasStatus(
   statusContainer: { status: BaseStatus[] },
-  expected_status: number,
+  ...expected_status: number[]
 ) {
-  return statusContainer.status.some((stat) => stat.code == expected_status);
+  return statusContainer.status.some((stat) =>
+    expected_status.some((ex_stat) => stat.code == ex_stat),
+  );
 }
 
 export function parseAppointments(appointments: Appointment[]): Lesson[] {
@@ -76,7 +78,7 @@ export function parseAppointments(appointments: Appointment[]): Lesson[] {
       // Je wordt bij meerdere afspraken verwacht.
       console.log('Parsing dubbelzetting');
       lessons.push(parseAsMultipleAppointments(appointment));
-    } else if (hasStatus(appointment, 2002)) {
+    } else if (hasStatus(appointment, 2002, 4007)) {
       if (appointment.id == null) {
         continue;
       }
