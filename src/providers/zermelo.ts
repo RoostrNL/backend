@@ -1,8 +1,10 @@
 import config from '../config/config.ts';
 import type { Lesson, Timetable, Provider, User } from '../models/models.ts';
+import { parseAppointments } from './zermelo_parsers.ts';
 import type {
   ZermeloResponseLiveSchedule,
   ZermeloResponseStudents,
+  Appointment,
 } from './zermelo_types.ts';
 
 function getISOWeek(date?: Date) {
@@ -25,6 +27,8 @@ function getISOWeek(date?: Date) {
 function log(...data: any[]) {
   console.log('[ZermeloProvider]', ...data);
 }
+
+function parseLessonAppointment(appointment: any[]) {}
 
 export class ZermeloProvider implements Provider {
   protected token: string;
@@ -199,7 +203,7 @@ export class ZermeloProvider implements Provider {
       );
     }
     const data = res.data[0] as ZermeloResponseLiveSchedule;
-    let lessons: Lesson[] = [];
+    let appointments: Appointment[] = [];
     for (let appointment of data.appointments) {
       const start = new Date(appointment.start * 1000);
       const end = new Date(appointment.end * 1000);
@@ -210,30 +214,12 @@ export class ZermeloProvider implements Provider {
       ) {
         continue;
       }
-      if (appointment.id == null) {
-        continue;
-      }
 
-      lessons.push({
-        id: appointment.id,
-        subjects: appointment.subjects,
-        changeDescription: appointment.changeDescription,
-        locationChanged: appointment.locationChanged,
-        locations: appointment.locations,
-        teacherChanged: appointment.teacherChanged,
-        teachers: appointment.teachers,
-        groupChanged: appointment.groupChanged,
-        groups: appointment.groups,
-        timeChanged: appointment.timeChanged,
-        start: start,
-        end: end,
-        startTimeSlot: appointment.startTimeSlot,
-        startTimeSlotName: appointment.startTimeSlotName,
-        endTimeSlot: appointment.endTimeSlot,
-        endTimeSlotName: appointment.endTimeSlotName,
-        cancelled: appointment.cancelled,
-      });
+      appointments.push(appointment);
     }
+
+    const lessons = parseAppointments(appointments);
+
     let timetable: Timetable = {
       provider: 'zermelo',
       user_id: data.user,
