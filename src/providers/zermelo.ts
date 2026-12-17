@@ -7,7 +7,12 @@ import type {
   Appointment,
 } from './zermelo_types.ts';
 
-function getISOWeek(date?: Date) {
+/**
+ * Get the ISO 8601 week for a given date as 'yyyyww'.
+ * @param date Date to get the ISO week for. Defaults to today.
+ * @returns Current ISO week as 'yyyyww'
+ */
+function getISOWeek(date?: Date): string {
   const d: Date = new Date();
   if (date) {
     d.setTime(date.getTime());
@@ -22,7 +27,7 @@ function getISOWeek(date?: Date) {
     ((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7,
   );
   // Return array of year and week number
-  return d.getUTCFullYear().toString() + weekNo.toString();
+  return d.getUTCFullYear().toString() + weekNo.toString().padStart(2, "0");
 }
 function log(...data: any[]) {
   console.log('[ZermeloProvider]', ...data);
