@@ -31,7 +31,8 @@ export const deviceAuthHandler = async (
     );
   }
   const token: string = authHeader.substring(firstSpace + 1);
-  const validatedToken = await helpers.device_token.validateAndUpdateLastUsed(token);
+  const validatedToken =
+    await helpers.device_token.validateAndUpdateLastUsed(token);
   if (!validatedToken) {
     unauthenticated(res);
     return;
@@ -39,8 +40,8 @@ export const deviceAuthHandler = async (
 
   //@ts-ignore
   req.session = {
-    token: validatedToken
-  }
+    token: validatedToken,
+  };
 
   next();
 };

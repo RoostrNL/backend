@@ -1,15 +1,21 @@
 [Back](./readme.md)
+
 # Endpoints
 
 ## Device
+
 All endpoints can return a 500 or a 401 if an invalid token is given.
+
 ### Authentication
+
 HTTP Header
 `Authorization: Bearer <token>`
 
 ### `GET /me`
+
 **200**
 data:
+
 ```json
 {
   "id": "number",
@@ -32,19 +38,21 @@ data: [Timetable](./definitions.md#timetable)\
 **404**
 
 ### `POST /enroll/`
+
 ```jsonc
 {
-  "enroll_code": "string" // the N-digit enroll code, lpadded with zeros
+  "enroll_code": "string", // the N-digit enroll code, lpadded with zeros
 }
 ```
 
 **200** \
 data:
+
 ```jsonc
 {
   "token_id": "number",
   "issued_at": "number", // unix epoch in sec
-  "token": "string"
+  "token": "string",
 }
 ```
 
@@ -52,6 +60,7 @@ data:
 **401**
 
 ## Admin
+
 Baseurl: `/api/admmin`
 
 ### `GET /device_token`
@@ -69,4 +78,3 @@ Baseurl: `/api/admmin`
 ### `GET /enroll_code/:id`
 
 ### `DELETE /enroll_code/:id`
-

@@ -19,16 +19,14 @@ import { errorHandler } from './middlewares/errorHandler.ts';
 import { deviceAuthHandler } from './middlewares/deviceAuthHandler.ts';
 
 const handler404 = (req: Request, res: Response) => {
-    res.status(404).json({
-      status: 404,
-      message: `Can not ${req.method} /api/admin${req.path}`,
-    });
-  }
+  res.status(404).json({
+    status: 404,
+    message: `Can not ${req.method} /api/admin${req.path}`,
+  });
+};
 
 const deviceApiRouter = express.Router();
 {
-
-
   // Api router
   // Check authentication
   deviceApiRouter.use(deviceAuthHandler);

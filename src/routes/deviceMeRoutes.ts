@@ -16,8 +16,8 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     //@ts-ignore
     const deviceToken = req.session.token as device_token;
     res.status(200).json({
-        id: deviceToken.id,
-        issuedAt: deviceToken.issuedAt
+      id: deviceToken.id,
+      issuedAt: deviceToken.issuedAt,
     });
   } catch (error) {
     next(error);

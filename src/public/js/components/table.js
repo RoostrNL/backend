@@ -139,7 +139,7 @@ function createTable(table, container) {
       if (totalWidthEm > 0) {
         colWidthParts.push(`${totalWidthEm}em`);
       }
-      tableDiv.style.minWidth = `calc(${colWidthParts.join(" + ")} + ${min_width})`;
+      tableDiv.style.minWidth = `calc(${colWidthParts.join(' + ')} + ${min_width})`;
     } else {
       tableDiv.style.minWidth = table.min_width;
     }

@@ -76,7 +76,7 @@ db.run(
 
 export const helpers = {
   device_token: {
-    async validate(token: string): Promise<device_token|null> {
+    async validate(token: string): Promise<device_token | null> {
       return new Promise((resolve, reject) => {
         db.get(
           'SELECT * FROM device_tokens WHERE token = ?',
@@ -125,7 +125,9 @@ export const helpers = {
         },
       );
     },
-    async validateAndUpdateLastUsed(token: string): Promise<device_token|null> {
+    async validateAndUpdateLastUsed(
+      token: string,
+    ): Promise<device_token | null> {
       return new Promise(async (resolve, reject) => {
         const validatedToken = await helpers.device_token.validate(token);
         if (validatedToken != null) {
