@@ -137,7 +137,7 @@ export class ZermeloProvider implements Provider {
     // The current school year as in 2026/2027->2026. This switch occurs during summer vacation, we use 1 August.
     //  212 days between 1 Jan and 1 Aug
     const schoolYear = this.getSchoolYear(new Date());
-    if (Error.isError(schoolYear)) {
+    if (schoolYear instanceof Error) {
       throw schoolYear;
     }
 
@@ -236,7 +236,7 @@ export class ZermeloProvider implements Provider {
     let schoolYearId = this.schoolYearId;
     if (date != undefined) {
       const schoolYear = this.getSchoolYear(date);
-      if (Error.isError(schoolYear)) {
+      if (schoolYear instanceof Error) {
         return;
       }
       schoolYearId = schoolYear.id;
